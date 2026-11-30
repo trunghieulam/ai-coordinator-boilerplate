@@ -1,0 +1,19 @@
+# Agent sessions: worktrees, local settings and scratch
+.claude/worktrees/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# Python
+__pycache__/
+*.pyc
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs and secrets
+*.log
+.env
+.env.*
