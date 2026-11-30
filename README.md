@@ -24,7 +24,7 @@ Running several Claude Code sessions by hand works until it doesn't: you become 
 
 ## The owner's practice
 
-I built this while developing a complicated 3D game, with three coordinators on three machines:
+I built this during 3D game development, with three coordinators on three machines:
 - a **mac-coordinator** for the logic, the server, the game lore and the docs; it owns main;
 - a **windows-coordinator** for the renders, character model building and Windows builds;
 - a **laptop-coordinator** for small tasks and test runs on a cheap device.
