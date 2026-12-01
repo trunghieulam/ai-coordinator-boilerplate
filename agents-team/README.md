@@ -44,10 +44,13 @@ The team can stop at any time and come back in brand-new sessions; nothing lives
 | [tools/mac/](tools/mac/lib-mac.sh) | iTerm2: start a role in a team pane; list panes (key `T<tab>.<pane>`, tty, claude pid, `--name`); close a session (`/exit`, then the pane; never the coordinator's tab); [stuck-workers.py](tools/mac/stuck-workers.py) flags silent workers |
 | [tools/win/](tools/win/lib-win.sh) | Windows Terminal: start a role in a pane of the team window; list live team panes (key `T<n>.<winpid>`); stop an idle session (its pane closes itself); [close-dead-panes.sh](tools/win/close-dead-panes.sh) finds panes left open after their session ended |
 | [tools/merge-go.sh](tools/merge-go.sh) | Merge, verify (`TEAM_TEST_CMD` on the merge result), push, clean up; `--train` for several GOs |
+| [tools/affected-tests.sh](tools/affected-tests.sh) | Example tier script for `TEAM_AFFECTED_CMD`: tier 0-3 and the test files a merge needs |
+| [tools/team-status.sh](tools/team-status.sh) | One-call status for the heartbeat: main, panes, locks with age, each worktree ahead/pushed/dirty |
+| [tools/run-locked.sh](tools/run-locked.sh) | Run a command holding a shared-resource lock (`gpu`, a device): waits, removes only its own lock, logs who held it |
 | [tools/clean-worktrees.sh](tools/clean-worktrees.sh), [tools/park-identical-untracked.sh](tools/park-identical-untracked.sh) | Remove finished worktrees; unblock a fast-forward held up by identical untracked copies |
 | [tools/check-token-burn.py](tools/check-token-burn.py), [tools/session-size.py](tools/session-size.py) | A session's own rule check; live context sizes (RELOAD / NEW flags) |
 | [tools/token-audit.py](tools/token-audit.py), [tools/token-audit-detail.py](tools/token-audit-detail.py), [tools/time-audit.py](tools/time-audit.py) | Audits over a window of transcripts (see `diag-token-burn`) |
-| [hooks/](hooks/README.md) | Optional PreToolUse guards: oversized images, chasing main |
+| [hooks/](hooks/README.md) | Optional hooks: oversized images, chasing main, second compaction |
 
 On Windows, pane state lives in `$(git rev-parse --git-common-dir)/claude-locks/win-panes/`, with a start/exit log in `claude-locks/win-panes.log`.
 
@@ -57,6 +60,8 @@ On Windows, pane state lives in `$(git rev-parse --git-common-dir)/claude-locks/
 bash agents-team/tools/test-merge-go.sh          # throwaway repos: ff, merge, conflict, red, refused push, trains, tiers
 bash agents-team/tools/test-check-token-burn.sh  # fixture transcripts
 bash agents-team/tools/test-start-role-effort.sh # fake claude on PATH
+bash agents-team/tools/test-affected-tests.sh    # throwaway repo: tiers 0-3, FILES
+bash agents-team/tools/test-run-locked.sh        # throwaway repo: serialized runs, foreign lock kept, release on TERM
 bash agents-team/tools/mac/test-stuck-workers.sh # fixture panes and transcripts
-bash agents-team/hooks/test-hooks.sh             # hook guards
+bash agents-team/hooks/test-hooks.sh             # hook guards and the compaction counter
 ```

@@ -31,6 +31,8 @@ Only the coordinator moves main. A GO is merged only after its evidence is looke
      ```bash
      cmd //c 'rd /s /q "\?\C:\path\to\repo\.claude\worktrees\<dir>"'; git worktree prune
      ```
+
+     Other forms fail: a double-quoted bash string around the `\?\` path ("The filename, directory name, or volume label syntax is incorrect") and PowerShell `Remove-Item -LiteralPath '\?\…'` (DriveNotFound).
 7. **Follow-ups:** close the issue with an evidence comment (merge SHA, the suite count on merged main, what was not run, what the user still has to check), add the evidence to the ROADMAP row, update your HANDOFF block, and send the owner "merged, next …" with its next task in the same message.
 
 ## Common mistakes

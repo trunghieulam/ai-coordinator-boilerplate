@@ -5,7 +5,7 @@ description: Use when an agents-team session needs the meaning of a check-token-
 
 # Checking your own token burn
 
-The rules live in "Token and context budget" in `agents-team/AGENTS.md`. This check reads your own transcript and tells you which ones you are breaking. It prints at most 6 lines.
+The rules live in "Token and context budget" in `agents-team/AGENTS.md`. This check reads your own transcript and tells you which ones you are breaking. It prints every FAIL plus the top 3 WARNs, at most 6 lines.
 
 ```bash
 python3 agents-team/tools/check-token-burn.py
@@ -54,6 +54,6 @@ Skip this section unless your machines run a PreToolUse hook that rewrites Bash 
 | `cat f` / `head -n 40 f` / `tail -n 20 f` | `rtk read f` / `rtk read f --max-lines 40` / `rtk read f --tail-lines 20` (`sed -n a,bp f` passes unchanged) |
 | `grep …` / `rg …` | `rtk grep …` |
 | `git …`, `gh …`, `find …`, `wc …`, `diff …` | `rtk git …`, `rtk gh …`, `rtk find …`, `rtk wc …`, `rtk diff …` |
-| `ls d` | `/bin/ls d` |
+| `ls d` | `/bin/ls d` (`rtk ls` can hide entries) |
 
-The hook rewrites only the command that starts a segment, so **every** segment after `;`, `&&` or `||` needs the form. After a pipe, keep plain `grep`/`head`: `rtk grep` ignores stdin and searches the whole tree. `sed -n a,bp`, `awk`, `python3` and anything inside `$(…)` pass through unchanged. Not sure? `rtk hook check "<cmd>"` prints the rewrite without a refusal.
+The hook rewrites only the command that starts a segment, so **every** segment after `;`, `&&` or `||` needs the form. After a pipe, keep plain `grep`/`head`: `rtk grep` ignores stdin and searches the whole tree. `sed -n a,bp`, `awk`, `python3` and anything inside `$(…)` pass through unchanged. Not sure? `rtk hook check "<cmd>"` prints the rewrite without a refusal. When the output feeds a file or another tool, use `rtk proxy` (`rtk proxy git diff > p.patch`, `rtk proxy git show <ref>:<img>.png > x.png`): rtk filters what it prints, so a patch comes out altered and an image won't open.

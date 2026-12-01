@@ -10,7 +10,7 @@ A task session is a worker with one brief and no HANDOFF block: it reads its bri
 ## Steps
 
 1. **Pick work that merges cleanly beside the running sessions.** A new folder or file, small hooks in shared files, a docs-only note. **File lanes:** tickets that edit the same big file (over ~400 lines) or the same golden/snapshot test share a lane: at most 2 in flight, dispatched in merge order. Each brief names its `Writes:` files and the files a sibling session is also changing, so the worker keeps its edits there small.
-   **Big tickets get two briefs:** build + evidence, then write-up + GO; or name the phase-2 resume point in the brief. Image-heavy loops (capture, judge, fix) overflow one session fastest: every image the worker Reads stays in its context.
+   **Big tickets get two briefs:** build + evidence, then write-up + GO; or name the phase-2 resume point in the brief. Image-heavy loops (capture, judge, fix) overflow one session fastest: every image the worker Reads stays in its context. In a real project five of six such tickets hit their 2nd compaction before the GO. So their brief says: the worker never Reads a full-size capture (a sub-agent scores the contact sheets), reads at most one ≤ 1000 px crop per round, and the ticket is cut into phase 1 (build and capture setup) and phase 2 (the look rounds).
    **Already done?** Before the brief: `git log --oneline origin/main --grep="#<n>"`, `git branch -a --list "*<n>-*"` and the issue's last comment. A merge or a branch means don't re-dispatch; a "merged, waiting for the user's look" issue is `ready-for-human`, not queued work.
    **Ticket gate.** Grill the issue with `mattpocock-skills:grilling`, playing both sides: look facts up in the code and specs; on autopilot answer each decision with the recommendation and log it as "Autopilot decision (veto-able)". When nothing is open, the issue body has: **Target** (one observable result), **Spec** (section), **Acceptance criteria** (`- [ ]` items, each checkable by a named test, capture or command), **Out of scope**, **User steps**. A tracker or epic never runs; split it into tickets that pass the gate.
 2. **Write the brief** at `agents-team/briefs/<date>-<topic>.md`, in this order:
@@ -24,6 +24,7 @@ A task session is a worker with one brief and no HANDOFF block: it reads its bri
    - the task and its acceptance criteria, including any gate (performance, size) known now; a gate added mid-ticket becomes a follow-up ticket unless it blocks the GO;
    - what stays the user's (accounts, money, publishing, deploys);
    - if your machines use a command-rewriting hook under auto mode (e.g. rtk): the forms it leaves alone, for every Bash segment (the first calls run before AGENTS.md is read);
+   - work on a shared machine resource (a GPU, a device, an emulator): "wrap every run in `bash agents-team/tools/run-locked.sh <resource> <cmd…>`; never mkdir or rmdir a lock by hand". Briefs that spelled out mkdir/rmdir freed a sibling's lock twice in one day; a brief copied from an older one inherits its lock line, so fix the older one too;
    - "chain `python3 agents-team/tools/check-token-burn.py` onto an existing call before the first edit and before the GO (never its own call); its summary line goes in the GO";
    - the GO evidence, and "push the branch (`git push -u origin <branch>`) before the GO";
    - "then exit".
@@ -36,4 +37,4 @@ A task session is a worker with one brief and no HANDOFF block: it reads its bri
 
 ## Model
 
-The default model for engineering briefs. A cheaper model (`TEAM_ROLE_MODEL=…`) for mechanical briefs: browser driving, downloads, scripted checks, re-running known captures. The strongest model for direction and judgement work and for code in hot files. A background Researcher is a coordinator sub-agent (`agents-team/prompts/researcher.md`), not a pane: it writes one note into the coordinator's checkout, and the coordinator reviews and commits it.
+The default model for engineering briefs. A cheaper model (`TEAM_ROLE_MODEL=…`) for mechanical briefs: browser driving, downloads, scripted checks, re-running known captures. The strongest model for direction and judgement work and for code in hot files. Leave `TEAM_ROLE_EFFORT` unset by default: a trial of medium effort on task sessions saved nothing. A background Researcher is a coordinator sub-agent (`agents-team/prompts/researcher.md`), not a pane: it writes one note into the coordinator's checkout, and the coordinator reviews and commits it.

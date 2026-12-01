@@ -63,5 +63,19 @@ run bash "$t/plain" s5 "$m" >/dev/null; run bash "$t/plain" s5 "$m" >/dev/null
 expect "2nd merge, non-repo cwd" none "$(run bash "$t/plain" s5 "$m")"
 echo "      counters: $(cd "$t/repo/.git/claude-locks/merges" && for f in *; do printf '%s=%s ' "$f" "$(cat "$f")"; done)"
 
+echo "--- 3. compactions"
+sstart() {  # sstart <cwd> <sid> <source>: a SessionStart hook input
+  printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SessionStart","source":"%s"}' "$2" "$1" "$3" | "$py" -I "$hook" compact
+}
+expect "worker, 1st compaction" none "$(sstart "$t/wt" c1 compact)"
+expect "worker, startup (not a compaction)" none "$(sstart "$t/wt" c1 startup)"
+out=$(sstart "$t/wt" c1 compact); expect "worker, 2nd compaction" context "$out"
+case "$out" in *'"SessionStart"'*) echo "PASS  event name SessionStart";; *) echo "FAIL  event name: $out"; fails=$((fails + 1));; esac
+expect "other worker, 1st compaction" none "$(sstart "$t/wt" c2 compact)"
+sstart "$t/repo" c3 compact >/dev/null
+expect "coordinator on main, 2nd compaction" none "$(sstart "$t/repo" c3 compact)"
+sstart "$t/plain" c4 compact >/dev/null
+expect "2nd compaction, non-repo cwd" none "$(sstart "$t/plain" c4 compact)"
+
 echo "--- $fails failed"
 exit "$fails"

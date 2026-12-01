@@ -169,14 +169,17 @@ In `agents-team/tools/`. Shell tools run in bash (macOS, Linux, Git Bash on Wind
 | `mac/stuck-workers.py` | Flag worker panes whose transcript stopped growing without a GO |
 | `win/close-dead-panes.sh` | Find (and `--close`) Windows Terminal panes left open after their session ended |
 | `merge-go.sh` | Merge a GO (or a `--train` of GOs), verify with `TEAM_TEST_CMD`, push only on green, clean up |
+| `affected-tests.sh` | Example tier script for `TEAM_AFFECTED_CMD`: tier 0-3 and the test files a merge needs, from `TEAM_TEST_DIRS`, `TEAM_FULL_SUITE_PATHS` and `TEAM_GUARD_TESTS` |
+| `team-status.sh` | One call for the heartbeat: main's head, panes, locks with their age, each worktree's ahead/pushed/dirty state |
+| `run-locked.sh` | Run a command holding a shared-resource lock (`run-locked.sh gpu <cmd>`): waits, removes only its own lock, logs who held it |
 | `clean-worktrees.sh` | Remove finished worktrees (skips live panes, unpushed branches, real untracked files) |
 | `park-identical-untracked.sh` | Unblock a fast-forward held up by byte-identical untracked copies |
 | `check-token-burn.py` | A session's own check against the token rules; `--since` for the whole team |
 | `session-size.py` | Live context size per session; flags RELOAD (coordinator) and NEW (worker past its 2nd compaction) |
 | `token-audit.py`, `token-audit-detail.py`, `time-audit.py` | Audits over a window of transcripts: weight by session, role, trigger, tool, file; wall and tool-wait time |
-| `../hooks/team_hooks.py` | Optional PreToolUse guards: oversized images, chasing main |
+| `../hooks/team_hooks.py` | Optional hooks: oversized images, chasing main, second compaction |
 
-Each tool with logic has a test that runs offline: `test-merge-go.sh`, `test-check-token-burn.sh`, `test-start-role-effort.sh`, `mac/test-stuck-workers.sh`, `../hooks/test-hooks.sh`.
+Each tool with logic has a test that runs offline: `test-merge-go.sh`, `test-check-token-burn.sh`, `test-start-role-effort.sh`, `test-affected-tests.sh`, `test-run-locked.sh`, `mac/test-stuck-workers.sh`, `../hooks/test-hooks.sh`.
 
 ## Token-burn diagnosis
 

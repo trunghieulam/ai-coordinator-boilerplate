@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Agents-team PreToolUse guards. Usage: team_hooks.py read|merge|bash < hook JSON.
+"""Agents-team hooks. Usage: team_hooks.py read|merge|bash|compact < hook JSON.
+read, merge, bash: PreToolUse guards. compact: SessionStart (matcher "compact") counter.
 No-op unless cwd is in a repo whose git common dir has claude-locks/. Never rewrites input."""
 import json
 import os
@@ -13,10 +14,13 @@ MAX_EDGE = 1600
 ASSIGN = re.compile(r"^[A-Za-z_]\w*=")
 WRAPPERS = {"env", "exec", "command", "nohup", "time", "rtk", "proxy", "caffeinate"}
 CHASE_MSG = "No chasing main (AGENTS.md): merge main once, right before the suite."
+HANDOVER_MSG = ("Compaction %d of this session (AGENTS.md: second compaction = new session): take no new work. "
+                "Push your branch, write a 3-line resume point (branch, SHA, next step) in your HANDOFF block or on "
+                "the issue, message the coordinator, then stop; a fresh session takes over.")
 
 
-def emit(out):
-    sys.stdout.write(json.dumps({"hookSpecificOutput": dict(hookEventName="PreToolUse", **out)}))
+def emit(out, event="PreToolUse"):
+    sys.stdout.write(json.dumps({"hookSpecificOutput": dict(hookEventName=event, **out)}))
     sys.exit(0)
 
 
@@ -191,9 +195,10 @@ def head_branch(cwd):
     return ref.rsplit("/", 1)[-1] if ref.startswith("ref: refs/heads/") else None
 
 
-def count_merge(locks, data):
+def count(locks, kind, data):
+    """Add 1 to claude-locks/<kind>/<session id> and return the new count."""
     sid = re.sub(r"[^\w.-]", "_", data.get("session_id") or "unknown")
-    d = os.path.join(locks, "merges")
+    d = os.path.join(locks, kind)
     os.makedirs(d, exist_ok=True)
     p = os.path.join(d, sid)
     try:
@@ -216,8 +221,23 @@ def check_bash(data, mode):
     if not locks:
         return
     if is_main_merge(cmd) and head_branch(data.get("cwd")) != "main":
-        if count_merge(locks, data) >= 2:
+        if count(locks, "merges", data) >= 2:
             emit({"additionalContext": CHASE_MSG})
+
+
+# --- 3. compactions (second compaction = new session) ----------------------
+
+def check_compact(data):
+    """SessionStart after a compaction: from the 2nd, a worker hands over. Sessions on branch main
+    (coordinators) compact in place and are left alone."""
+    if not data.get("session_id") or data.get("source", "compact") != "compact":
+        return
+    locks = team_locks(data.get("cwd"))
+    if not locks or head_branch(data.get("cwd")) == "main":
+        return
+    n = count(locks, "compactions", data)
+    if n >= 2:
+        emit({"additionalContext": HANDOVER_MSG % n}, event="SessionStart")
 
 
 def main():
@@ -228,6 +248,8 @@ def main():
             check_read(data)
         elif mode in ("bash", "merge"):
             check_bash(data, mode)
+        elif mode == "compact":
+            check_compact(data)
     except SystemExit:
         raise
     except Exception:
