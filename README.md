@@ -60,7 +60,7 @@ Every rule in [agents-team/AGENTS.md](agents-team/AGENTS.md) came out of token a
    ```
 7. Tell it what you want built. It files issues, asks you only what it must, and starts roles in panes with `bash agents-team/tools/start-in-tab.sh <role>`.
 
-The [demo](examples/demo/README.md) walks through a whole day on a toy CLI in about ten minutes: a research spike, an Engineer and a Designer in panes, a GO, a merge, autopilot on and off, pause and resume.
+The [demo](examples/demo/README.md) walks through the first day on a toy CLI in about ten minutes: a research spike, an Engineer and a Designer in panes, a GO, a merge, then the two-prompt daily.
 
 ### Settings
 
@@ -79,6 +79,26 @@ The [demo](examples/demo/README.md) walks through a whole day on a toy CLI in ab
 | `TEAM_WINDOW` | `agents-team` | The Windows Terminal window that holds team tabs |
 | `TEAM_ROLE_MODEL`, `TEAM_ROLE_EFFORT`, `TEAM_ROLE_COMPACT`, `TEAM_ROLE_FLAGS`, `TEAM_PERMISSION_MODE` | (per start) | Overrides for one `start-in-tab.sh` call |
 | `TEAM_TRANSCRIPT_GLOB` | `*<repo folder>*` | Which `~/.claude/projects/` folders the Python audit tools read (environment only) |
+
+## Your daily
+
+Once the team is set up, a working day is two prompts.
+
+**Start your shift.** Open the repo folder, update Claude Code (`claude update`), start `claude`, and type:
+
+```
+/resume-coordinator Resume the team, autopilot on
+```
+
+Turn on Remote Control (`/remote-control`) so you can go get your coffee and follow along from your phone. After that one prompt, the coordinator does the rest:
+- reads where the team last stopped: its HANDOFF block, the ROADMAP, the open issues and every role branch;
+- merges the GOs that were waiting, verified on the merge result;
+- picks up the stopped tickets and the new ones, grills each new one, writes the briefs and starts the other agents in panes;
+- keeps going on autopilot: a heartbeat every half hour merges GOs, restarts dead sessions and keeps the worker slots full. Each call it makes alone is logged as veto-able. Money, publishing and taste calls wait in your column.
+
+**End your shift.** *"After the recent tasks are done, pause the whole team."* The coordinator stops autopilot and starts nothing new, waits for the running tickets and merges them, closes the other agent sessions, writes every role's resume point and its own into `docs/HANDOFF.md`, pushes, and tells you it is ready to exit. Tomorrow's first prompt starts from there.
+
+`bash agents-team/tools/start-role.sh coordinator` is the same start with the session name and the 400k compaction window set for you; say "autopilot on" once it has resumed. The [demo](examples/demo/README.md#7-your-daily-two-prompts) shows a day of it.
 
 ## How the team runs
 

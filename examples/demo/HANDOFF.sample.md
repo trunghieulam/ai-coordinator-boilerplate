@@ -6,12 +6,12 @@ Each role replaces its own block in place when it stops (history lives in git). 
 
 ### Coordinator (team-coordinator, Mac)
 
-**PAUSED 2026-12-01 18:20: the user stopped for the day. Autopilot off since 18:00.**
+**PAUSED 2026-12-01 18:20 after the running tickets finished (the user: "after the recent tasks are done, pause the whole team"). Autopilot off at the pause.**
 - Merged today: #1 decision (ADR 0001, JSON Lines log), #3 `pomo start` (9b03e11, 14 passed), #4 terminal output spec (a1d77e0, docs), #5 `pomo log` (c3e9f20, 17 passed).
 - Queue, in order:
   1. #6 apply the #4 output spec to `pomo start` (engineer, not started; brief to write: Writes `pomo/cli.py`, `pomo/render.py`).
   2. #7 `pomo stats --week` (engineer, not started; needs the ticket gate first).
-  3. #8 README screenshots (designer, `designer/8-readme-shots` at 5e0b2d4, paused mid-task, see the Designer block).
+  3. #8 README screenshots (designer, `designer/8-readme-shots` at 5e0b2d4; started at 17:40, too far from its GO to wait for, so paused mid-task: see the Designer block).
 - Pending GOs: none.
 - Live sessions: none (all panes closed at 18:15).
 - Waiting on the user: "Is the end-of-session bell too loud?" Try `pomo start 1`. Recommendation: keep it, add `--quiet`. Issue #9.

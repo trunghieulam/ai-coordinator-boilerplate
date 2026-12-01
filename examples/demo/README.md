@@ -121,29 +121,43 @@ merge-go: engineer/3-start-command 4f2a9c1 -> main 9b03e11 (merge), tier 3, 14 p
 
 When the Designer's docs-only GO lands, `merge-go.sh` sees no code change (tier 0) and merges it without running the suite.
 
-## 7. Autopilot on and off
+## 7. Your daily: two prompts
 
-You: *"Autopilot on, I'm out until 6."*
+Sections 1–6 showed the machinery once. You don't drive it step by step: from now on, a working day is one prompt to start and one to stop.
 
-The Coordinator writes "AUTOPILOT since 14:05, the user: 'out until 6'" into its HANDOFF block and starts a heartbeat (`CronCreate("17,47 * * * *")`). Every half hour it fetches, checks panes and context sizes, merges GOs with evidence, and gives idle slots the next gated ticket. Questions it would have asked you become "Autopilot decision (veto-able)" comments on the issues. Money, publishing and anything that needs your eyes wait in "the user's column".
-
-You, at 18:00: *"Autopilot off."*
-
-> Back to manual. Merged: #4 (a1d77e0, docs only), #5 (c3e9f20, 17 passed). Decided on autopilot: #5 uses ~/.local/share/pomo on Linux (veto-able, see the comment). Running: nothing. Your column: try `pomo start 1` and say if the bell is too loud.
-
-## 8. Pause and resume
-
-You: *"Pause the team, I'm done for today."*
-
-The Coordinator sends every live worker `pause: …`; each commits and pushes its branch, replaces its HANDOFF block and replies `paused <branch> <sha>`. The Coordinator closes the panes, copies their blocks into main's HANDOFF, writes its own block last ([HANDOFF.sample.md](HANDOFF.sample.md)), pushes, and says how to resume.
-
-Next morning, in a fresh terminal:
+**Start your shift.** Open the repo folder, update Claude Code and start a session:
 
 ```bash
-bash agents-team/tools/start-role.sh coordinator
+cd pomo
+claude update
+claude
 ```
 
-The new session reads HANDOFF and the branches (branches win if they disagree), restarts only the roles with queued work, and tells you what is in flight. Nothing depended on yesterday's sessions' memory.
+Then one prompt:
+
+```
+/resume-coordinator Resume the team, autopilot on
+```
+
+Turn Remote Control on (`/remote-control`) and go get your coffee; you can follow and answer from your phone. From that one prompt, without asking you, the Coordinator:
+1. claims `coordinator.lock` and reads where the team stopped: its HANDOFF block ([yesterday's](HANDOFF.sample.md)), the ROADMAP, the open issues and every role branch (a branch wins over HANDOFF);
+2. merges any GO that was waiting, verified on the merge result;
+3. picks up the stopped tickets and the new ones: it grills each new one until it has a target and acceptance criteria, writes the briefs and spawns the Engineer, the Designer and task sessions in panes;
+4. switches autopilot on: a heartbeat every half hour merges GOs, restarts dead panes, gives idle slots the next ticket and gives a session past its second compaction a fresh one. Questions it would have asked you become "Autopilot decision (veto-able)" comments on the issues. Money, publishing and anything that needs your eyes wait in your column.
+
+> Resumed as team-coordinator. Restarted the Designer on #8 (paused at 5e0b2d4). Started #6 in a task session; #7 gated, waits for a free slot. Autopilot on since 09:02. Your column: try `pomo start 1` (bell volume, #9).
+
+**End your shift.**
+
+You: *"After the recent tasks are done, pause the whole team."*
+
+The Coordinator stops the heartbeat and starts nothing new. It waits for the running tickets' GOs and merges each one; a ticket that has only just started gets a pause instead of a wait. Every worker commits and pushes its branch, writes its resume point and replies `paused <branch> <sha>`. The Coordinator closes the other sessions' panes, copies their blocks into main's HANDOFF, writes its own block last (shaped like [yesterday's](HANDOFF.sample.md)), pushes, and reports:
+
+> Paused. Merged today: #8 (7d2e9b0, docs only), #6 (e81c4d2, 21 passed), #7 (0b9a3f5, 24 passed). Decided on autopilot: `pomo stats` weeks start on Monday (veto-able, see #7). Paused: nothing. Your column: #9 bell. Resume with `/resume-coordinator`. Ready to exit.
+
+You exit. Nothing depended on today's sessions' memory: tomorrow's first prompt starts from git and HANDOFF.
+
+`bash agents-team/tools/start-role.sh coordinator` is the same start with the session name `team-coordinator` and the 400k compaction window set for you; type "autopilot on" once it has resumed.
 
 ## On Windows
 

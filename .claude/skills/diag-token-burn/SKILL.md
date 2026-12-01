@@ -1,6 +1,6 @@
 ---
 name: diag-token-burn
-description: Use when an agents-team token or time audit is due or asked for: measure a window of transcripts, score the last audit's fixes, and update the rules and their checks.
+description: "Use when an agents-team token or time audit is due or asked for: measure a window of transcripts, score the last audit's fixes, and update the rules and their checks."
 ---
 
 # Diagnosing token burn (a token audit)

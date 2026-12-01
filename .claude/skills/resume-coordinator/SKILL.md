@@ -7,6 +7,8 @@ description: Use when starting a fresh session to take over as the agents-team c
 
 A fresh session takes over from the last coordinator's written state; it never needs the old session's memory. Start it in the main checkout with `bash agents-team/tools/start-role.sh coordinator` (400k compaction window, session name `<prefix>-coordinator`, the coordinator prompt). Load `SendMessage` and `ListAgents` with ToolSearch first (they are deferred tools). To start workers afterwards, use `restarting-the-agents-team`.
 
+**Started as `/resume-coordinator` in a plain `claude` session?** Then your first message did not carry the coordinator prompt: read `agents-team/prompts/coordinator.md` below its `---` line first, and follow it as your role. The same message often carries more of the user's day ("autopilot on"): do it after step 7.
+
 ## Steps
 
 1. **Claim the lock.** Your session name is in ListAgents' header. If ListAgents still shows the session named in `$(git rev-parse --git-common-dir)/claude-locks/coordinator.lock` as running, ask the user before taking over: two coordinators move main twice. Then:
@@ -20,7 +22,7 @@ A fresh session takes over from the last coordinator's written state; it never n
 4. **Find pending GOs** and merge the ready ones with `merging-a-go`.
 5. **Reach live teammates.** `bash agents-team/tools/list-panes.sh` and ListAgents. Send each live one message: you are the new coordinator (your name), anything sent to the old name in the last hour, and its current task. Dead roles with queued work are restarted with `restarting-the-agents-team`.
 6. **Collect open user decisions.** Check each "Waiting on the user" item against its issue comments (`gh issue view <n> --comments`) and `git log origin/main --grep` before asking again; drop answered ones from HANDOFF.
-7. **Tell the user**, in one short message: resumed as <name>, what is in flight, what needs them.
+7. **Tell the user**, in one short message: resumed as <name>, what is in flight, what needs them. If they also asked for autopilot, switch it on now with `running-on-autopilot`.
 
 ## Compact in place, never a new coordinator
 

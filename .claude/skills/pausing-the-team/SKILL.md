@@ -9,12 +9,13 @@ Goal: every session can be closed now, and a brand-new session can continue exac
 
 ## Coordinator steps
 
+0. **Stop dispatching, then drain if asked.** If autopilot is on, delete its heartbeat cron (CronDelete) and keep its report for step 6. Start no new tickets from here on. If the user said to pause *after the current tasks are done*, wait for the GOs of the tickets in flight and merge them with `merging-a-go` (act on each as it arrives) before step 1. A ticket nowhere near its GO (just started, or more than ~30 minutes left by its own estimate) is not waited on: it gets the pause below, and the report says so.
 1. **Announce.** `bash agents-team/tools/list-panes.sh` plus ListAgents. Send each live worker one message: `pause: checkpoint, commit+push your branch, replace your HANDOFF block on your branch, reply "paused <branch> <sha>", then stop.`
 2. **Wait for the replies**, acting on each as it arrives (no polling loops). For a worker that doesn't answer after a reasonable wait, read its branch (`git fetch -q && git log -3 origin/<branch>`) and its worktree status (`git -C .claude/worktrees/<role> status --short`) and record what you see. Never commit inside another role's worktree yourself; record "uncommitted changes in <worktree>" instead.
 3. **Close the panes** of sessions that replied: `bash agents-team/tools/close-pane.sh <key>` (never your own). On Windows, then run `bash agents-team/tools/win/close-dead-panes.sh` (a dry run) and `--close` if it lists a `dead` host: a pane can stay open after its session ends, and `list-panes.sh` shows only live sessions.
 4. **Pull the workers' resume points into main.** For each paused branch, copy its HANDOFF block into main's HANDOFF (or merge the branch if it is a docs-only GO). Main's HANDOFF must hold every role's latest block.
 5. **Write the Coordinator block last** (`resume-coordinator`, "Before you stop"): `PAUSED <date time>`, each role's branch, SHA, next step and issue, pending GOs, open user questions, external state. Commit on main and push.
-6. **Release the locks** you hold in `claude-locks/` (keep `coordinator.lock`; the next coordinator overwrites it). Tell the user in one message: paused, what each role will do on resume, and how to resume: `bash agents-team/tools/start-role.sh coordinator` in the main checkout.
+6. **Release the locks** you hold in `claude-locks/` (keep `coordinator.lock`; the next coordinator overwrites it). Tell the user in one message: what merged, what was decided on autopilot (if it was on), paused, what each role will do on resume, and how to resume: `bash agents-team/tools/start-role.sh coordinator` in the main checkout (or `/resume-coordinator` in a fresh `claude` session there). The session can then exit.
 
 ## Worker steps (on "pause")
 
